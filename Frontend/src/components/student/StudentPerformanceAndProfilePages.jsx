@@ -120,6 +120,17 @@ export function StudentProfilePage({ student }) {
     portfolio: 'https://aarav.dev',
   });
   const [toast, setToast] = useState('');
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [selectedTrainer, setSelectedTrainer] = useState('Dr. Kavita Rao (Python • PY-2026-A)');
+  const [targetRole, setTargetRole] = useState('Software Engineer');
+  const [trainerNote, setTrainerNote] = useState('');
+  const [reviewFeedback, setReviewFeedback] = useState({
+    trainerName: 'Meera Iyer (Full Stack • FS-2026-A)',
+    status: 'Approved',
+    score: 88,
+    strengths: 'Strong MERN projects with clear quantified impact.',
+    suggestions: 'Add live deployment links for your capstone project.',
+  });
 
   return (
     <form
@@ -160,6 +171,17 @@ export function StudentResumePage() {
   ]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [toast, setToast] = useState('');
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [selectedTrainer, setSelectedTrainer] = useState('Dr. Kavita Rao (Python • PY-2026-A)');
+  const [targetRole, setTargetRole] = useState('Software Engineer');
+  const [trainerNote, setTrainerNote] = useState('');
+  const [reviewFeedback, setReviewFeedback] = useState({
+    trainerName: 'Meera Iyer (Full Stack • FS-2026-A)',
+    status: 'Approved',
+    score: 88,
+    strengths: 'Strong MERN projects with clear quantified impact.',
+    suggestions: 'Add live deployment links for your capstone project.',
+  });
 
   const notify = (msg) => {
     setToast(msg);
@@ -196,21 +218,7 @@ export function StudentResumePage() {
             />
           </label>
           <button
-            onClick={() => {
-              fetch('/api/admin/resumes', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  studentName: 'Aarav Sharma',
-                  batch: 'FS-2026-A',
-                  fileName: 'Aarav_Sharma_Resume_v2.pdf',
-                  version: 'v2.0',
-                  status: 'Pending Review',
-                  score: 0,
-                }),
-              }).catch(() => {});
-              notify('Sent resume to Trainer for review! Trainer feedback will appear here once reviewed.');
-            }}
+            onClick={() => setReviewModalOpen(true)}
             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
           >
             <Send className="w-3.5 h-3.5" /> Request Trainer Review
@@ -224,6 +232,90 @@ export function StudentResumePage() {
           <div key={c} className="flex items-center gap-2 text-xs text-slate-700"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> {c}</div>
         ))}
       </div>
+
+      {/* Trainer Feedback Card */}
+      <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3 shadow-xs">
+        <div className="flex items-center justify-between">
+          <h4 className="text-sm font-bold text-slate-900">Trainer Review &amp; Feedback</h4>
+          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+            reviewFeedback.status === 'Approved' ? 'bg-emerald-50 text-emerald-700' :
+            reviewFeedback.status === 'Revisions Requested' ? 'bg-rose-50 text-rose-700' :
+            'bg-amber-50 text-amber-700'
+          }`}>
+            {reviewFeedback.status}
+          </span>
+        </div>
+        <div className="text-xs text-slate-600">
+          <strong>Assigned Trainer:</strong> {reviewFeedback.trainerName} • <strong>Score:</strong> {reviewFeedback.score}/100
+        </div>
+        {reviewFeedback.strengths && (
+          <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-100 text-xs text-emerald-900">
+            <strong>Strengths:</strong> {reviewFeedback.strengths}
+          </div>
+        )}
+        {reviewFeedback.suggestions && (
+          <div className="p-3 rounded-lg bg-amber-50 border border-amber-100 text-xs text-amber-900">
+            <strong>Trainer Suggestions:</strong> {reviewFeedback.suggestions}
+          </div>
+        )}
+      </div>
+
+      {/* Centered Request Trainer Review Modal */}
+      {reviewModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              fetch('/api/admin/resumes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  studentName: 'Aarav Sharma',
+                  batch: 'PY-2026-A',
+                  trainerId: selectedTrainer.includes('Kavita') ? 'TR-101' : selectedTrainer.includes('Meera') ? 'TR-102' : 'TR-103',
+                  trainerName: selectedTrainer,
+                  targetRole,
+                  fileName: versions[0]?.file || 'Aarav_Sharma_Resume_v2.pdf',
+                  version: versions[0]?.id || 'v2.0',
+                  note: trainerNote,
+                  status: 'Pending Review',
+                  score: 0,
+                }),
+              }).catch(() => {});
+              setReviewFeedback((prev) => ({ ...prev, trainerName: selectedTrainer, status: 'Pending Review' }));
+              setReviewModalOpen(false);
+              setTrainerNote('');
+              notify(`Resume sent to ${selectedTrainer} for review!`);
+            }}
+            className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 space-y-4"
+          >
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h3 className="font-bold text-slate-900">Request Trainer Resume Review</h3>
+              <button type="button" onClick={() => setReviewModalOpen(false)} className="text-slate-400 hover:text-slate-700">✕</button>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Assigned Trainer</label>
+              <input readOnly value={selectedTrainer} className="w-full px-3 py-2 text-xs bg-slate-100 border border-slate-200 rounded-lg text-slate-700 font-medium" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Target Role *</label>
+              <input required value={targetRole} onChange={(e) => setTargetRole(e.target.value)} placeholder="e.g., Software Engineer" className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Resume File</label>
+              <input readOnly value={versions[0]?.file || 'Aarav_Sharma_Resume_v2.pdf'} className="w-full px-3 py-2 text-xs bg-slate-100 border border-slate-200 rounded-lg text-slate-600" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Note for Trainer (Optional)</label>
+              <textarea rows={3} value={trainerNote} onChange={(e) => setTrainerNote(e.target.value)} placeholder="e.g., Applying for Zoho Full Stack role, please check project metrics..." className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg" />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setReviewModalOpen(false)} className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700">Cancel</button>
+              <button type="submit" className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Send to Trainer</button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {previewOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex justify-end">

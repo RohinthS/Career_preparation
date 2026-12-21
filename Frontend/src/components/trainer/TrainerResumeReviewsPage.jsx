@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, Eye, Download, History, X, FileText, Check, AlertCircle } from 'lucide-react';
 
 const INITIAL_RESUMES = [
@@ -21,6 +21,34 @@ export default function TrainerResumeReviewsPage({ selectedBatch }) {
   const [changes, setChanges] = useState('');
   const [toast, setToast] = useState('');
 
+  useEffect(() => {
+    fetch('/api/admin/resumes')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped = data.map((d) => ({
+            id: d.id || `TR-${Date.now()}`,
+            student: d.studentName || d.student || 'Student',
+            batch: d.batch || 'PY-2026-A',
+            fileName: d.fileName || 'Resume.pdf',
+            version: d.version || 'v1',
+            date: d.date || new Date().toISOString().slice(0, 10),
+            targetRole: d.targetRole || 'Software Engineer',
+            score: d.score || 0,
+            status: d.status || 'Pending Review',
+            strengths: d.strengths || '',
+            changes: d.suggestions || d.changes || '',
+            note: d.note || '',
+          }));
+          setResumes((prev) => {
+            const existingIds = new Set(prev.map((p) => p.id));
+            return [...mapped.filter((m) => !existingIds.has(m.id)), ...prev];
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const notify = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3500);
@@ -35,6 +63,11 @@ export default function TrainerResumeReviewsPage({ selectedBatch }) {
 
   const submitDecision = (status) => {
     setResumes((prev) => prev.map((r) => (r.id === reviewing.id ? { ...r, status, score, strengths, changes } : r)));
+    fetch(`/api/admin/resumes/${reviewing.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, score, strengths, suggestions: changes }),
+    }).catch(() => {});
     notify(`Resume for ${reviewing.student} marked as ${status} (${score}/100)`);
     setReviewing(null);
   };
@@ -112,16 +145,16 @@ export default function TrainerResumeReviewsPage({ selectedBatch }) {
         </div>
       </div>
 
-      {/* Wide Two-Panel Slide-Over Drawer */}
+      {/* Centered Two-Panel Review Modal */}
       {reviewing && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex justify-end">
-          <div className="bg-white w-full max-w-4xl h-full overflow-y-auto shadow-2xl flex flex-col">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col">
             <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
               <div><h3 className="font-bold text-slate-900">Resume Review — {reviewing.student}</h3><p className="text-xs text-slate-500">{reviewing.fileName} ({reviewing.version}) • {reviewing.targetRole}</p></div>
               <button onClick={() => setReviewing(null)}><X className="w-5 h-5" /></button>
             </div>
 
-            <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1">
+            <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1 min-h-0 overflow-hidden">
               {/* Left: PDF Preview */}
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center text-center min-h-[320px]">
                 <FileText className="w-12 h-12 text-emerald-600 mb-2" />
@@ -130,12 +163,23 @@ export default function TrainerResumeReviewsPage({ selectedBatch }) {
                 <button onClick={() => notify(`Downloading ${reviewing.fileName}`)} className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-white text-xs font-semibold"><Download className="w-3.5 h-3.5" /> Download PDF</button>
               </div>
 
-              {/* Right: Checklist & Feedback */}
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-slate-700">Evaluation Checklist</span>
-                  <div className="flex items-center gap-2 text-xs"><span>Score:</span><input type="number" min="0" max="100" value={score} onChange={(e) => setScore(Number(e.target.value))} className="w-16 px-2 py-1 border rounded font-bold text-emerald-700" /></div>
+              <div className="space-y-4 overflow-y-auto pr-1">
+                {reviewing.note && (
+                  <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
+                    <strong>Student Note:</strong> {reviewing.note}
+                  </div>
+                )}
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-slate-700">Score (0–100)</span>
+                    <div className="flex items-center gap-1 text-xs font-bold text-emerald-700">
+                      <input type="number" min="0" max="100" value={score} onChange={(e) => setScore(Number(e.target.value))} className="w-16 px-2 py-1 border border-slate-200 rounded-lg bg-white text-center" />
+                      <span>/ 100</span>
+                    </div>
+                  </div>
+                  <input type="range" min="0" max="100" value={score} onChange={(e) => setScore(Number(e.target.value))} className="w-full accent-emerald-600" />
                 </div>
+                <div className="text-xs font-bold text-slate-700">Evaluation Checklist</div>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   {CHECKLIST_ITEMS.map((item) => (
                     <label key={item} className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
