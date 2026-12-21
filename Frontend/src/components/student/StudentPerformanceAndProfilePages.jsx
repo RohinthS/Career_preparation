@@ -195,7 +195,26 @@ export function StudentResumePage() {
               }}
             />
           </label>
-          <button onClick={() => notify('Sent resume to Trainer for review!')} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold"><Send className="w-3.5 h-3.5" /> Request Trainer Review</button>
+          <button
+            onClick={() => {
+              fetch('/api/admin/resumes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  studentName: 'Aarav Sharma',
+                  batch: 'FS-2026-A',
+                  fileName: 'Aarav_Sharma_Resume_v2.pdf',
+                  version: 'v2.0',
+                  status: 'Pending Review',
+                  score: 0,
+                }),
+              }).catch(() => {});
+              notify('Sent resume to Trainer for review! Trainer feedback will appear here once reviewed.');
+            }}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+          >
+            <Send className="w-3.5 h-3.5" /> Request Trainer Review
+          </button>
         </div>
       </div>
 
