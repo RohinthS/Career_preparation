@@ -478,32 +478,6 @@ export default function QuestionBankPage() {
         </div>
       </div>
 
-      {/* Compact 4-Card KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs relative">
-          <FileText className="w-4 h-4 text-indigo-500 absolute top-4 right-4" />
-          <div className="text-2xl font-bold text-slate-900">{questions.length}</div>
-          <div className="text-xs font-medium text-slate-500 mt-0.5">Total Questions</div>
-        </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs relative">
-          <Layers className="w-4 h-4 text-indigo-500 absolute top-4 right-4" />
-          <div className="text-2xl font-bold text-indigo-600">{totalTopicsCount}</div>
-          <div className="text-xs font-medium text-slate-500 mt-0.5">Active Topics</div>
-        </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs relative">
-          <Clock className="w-4 h-4 text-amber-500 absolute top-4 right-4" />
-          <div className="text-2xl font-bold text-amber-600">{pendingOrDraftCount}</div>
-          <div className="text-xs font-medium text-slate-500 mt-0.5">Draft / Pending Approval</div>
-        </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs relative">
-          <BarChart3 className="w-4 h-4 text-emerald-500 absolute top-4 right-4" />
-          <div className="text-lg font-bold text-slate-900">
-            <span className="text-emerald-600">{easyCount}E</span> / <span className="text-amber-600">{medCount}M</span> / <span className="text-rose-600">{hardCount}H</span>
-          </div>
-          <div className="text-xs font-medium text-slate-500 mt-1">Difficulty Split</div>
-        </div>
-      </div>
-
       {/* Level 1: Category Cards with Live Counts */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {Object.keys(taxonomy).map((cat) => {

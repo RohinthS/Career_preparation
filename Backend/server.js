@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import { connectDB } from './config/db.js';
 import { dashboardPrototypeData } from './data/seedData.js';
 import { trainerPrototypeData } from './data/trainerData.js';
 import { studentPrototypeData } from './data/studentData.js';
@@ -136,6 +137,8 @@ app.get('/api/student/dashboard', (_req, res) => {
   res.json(studentPrototypeData);
 });
 
-app.listen(PORT, () => {
-  console.log(`CareerPrep Backend running on http://localhost:${PORT} (in-memory mode, no database)`);
+connectDB().then((connected) => {
+  app.listen(PORT, () => {
+    console.log(`CareerPrep Backend running on http://localhost:${PORT} (${connected ? 'MongoDB connected' : 'in-memory fallback'})`);
+  });
 });

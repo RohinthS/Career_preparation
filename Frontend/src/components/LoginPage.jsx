@@ -35,7 +35,8 @@ export default function LoginPage({ onAdminLogin, onTrainerLogin, onStudentLogin
           : '/api/student/login';
 
     try {
-      const res = await fetch(endpoint, {
+      const apiBase = import.meta.env.VITE_API_URL || '';
+      const res = await fetch(`${apiBase}${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -51,7 +52,7 @@ export default function LoginPage({ onAdminLogin, onTrainerLogin, onStudentLogin
         onStudentLogin(data.student);
       }
     } catch {
-      setError('Could not connect to backend server on port 5000');
+      setError('Could not connect to backend server. Please try again.');
     } finally {
       setLoading(false);
     }

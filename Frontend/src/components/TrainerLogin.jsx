@@ -12,7 +12,8 @@ export default function TrainerLogin({ onLoginSuccess, onBackToAdmin }) {
     setError('');
     setLoading(true);
     try {
-      const res = await fetch('/api/trainer/login', {
+      const apiBase = import.meta.env.VITE_API_URL || '';
+      const res = await fetch(`${apiBase}/api/trainer/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -24,7 +25,7 @@ export default function TrainerLogin({ onLoginSuccess, onBackToAdmin }) {
         onLoginSuccess(data.trainer);
       }
     } catch {
-      setError('Could not connect to backend server on port 5000');
+      setError('Could not connect to backend server. Please try again.');
     } finally {
       setLoading(false);
     }

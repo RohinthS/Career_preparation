@@ -1,5 +1,7 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import { adminStore } from '../data/adminPortalData.js';
+import { User, AuditLog } from '../models/PortalModels.js';
 
 const router = express.Router();
 
@@ -21,10 +23,39 @@ function logAudit(user, action, module) {
 function registerCrud(path, key, prefix, moduleName) {
   router.get(path, (_req, res) => res.json(adminStore[key]));
 
-  router.post(path, (req, res) => {
+  router.post(path, async (req, res) => {
     const item = { id: makeId(prefix), ...req.body };
     adminStore[key].unshift(item);
     logAudit('Admin', `Created ${moduleName} (${item.id})`, moduleName);
+
+    if (key === 'students' && mongoose.connection.readyState === 1) {
+      try {
+        await User.create({
+          name: item.name || 'Student',
+          email: (item.email || `${item.id.toLowerCase()}@careerprep.edu`).toLowerCase(),
+          passwordHash: item.password || 'student123',
+          role: 'Student',
+          course: item.course || '',
+          batch: item.batch || '',
+          status: item.status || 'Active',
+          attendance: Number(item.attendance) || 0,
+          avgScore: Number(item.avgScore) || 0,
+          creditPoints: Number(item.creditPoints) || 0,
+        });
+        await AuditLog.create({
+          actorName: 'Admin',
+          actorRole: 'Admin',
+          module: 'Students',
+          action: `Created Student (${item.email || item.name})`,
+          targetRecord: item.name || item.id,
+          status: 'Success',
+          severity: 'Low',
+        });
+      } catch (err) {
+        console.warn('MongoDB student save skipped:', err.message);
+      }
+    }
+
     res.status(201).json(item);
   });
 
