@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogOut, Layers } from 'lucide-react';
+import { LogOut, Layers, Menu } from 'lucide-react';
 import TrainerSidebar, { TRAINER_SIDEBAR_SECTIONS } from './TrainerSidebar';
 import StudentProfileModal from './StudentProfileModal';
 import { INITIAL_TRAINER_STATE } from './trainer/trainerStore';
@@ -51,17 +51,24 @@ export default function TrainerDashboard({ trainer, onLogout }) {
     }));
   };
 
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   return (
     <div className="min-h-screen flex bg-slate-50">
-      <TrainerSidebar activeItem={activeItem} onSelect={setActiveItem} onLogout={onLogout} />
+      <TrainerSidebar activeItem={activeItem} onSelect={setActiveItem} onLogout={onLogout} isOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10">
-          <div>
-            <h1 className="text-lg font-bold text-slate-900">{activeLabel}</h1>
-            <p className="text-xs text-slate-500">
-              Welcome back, {trainer?.name || 'Dr. Kavita Rao'} • Assigned Cohort Overview
-            </p>
+        <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10">
+          <div className="flex items-center gap-3 min-w-0">
+            <button onClick={() => setMobileNavOpen(true)} className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 shrink-0" aria-label="Open menu">
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-bold text-slate-900 truncate">{activeLabel}</h1>
+              <p className="text-xs text-slate-500 truncate">
+                Welcome back, {trainer?.name || 'Dr. Kavita Rao'} • Assigned Cohort Overview
+              </p>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <div className="inline-flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs">
@@ -87,7 +94,7 @@ export default function TrainerDashboard({ trainer, onLogout }) {
           </div>
         </header>
 
-        <main className="p-6 space-y-6 max-w-[1600px] w-full mx-auto">
+        <main className="p-4 sm:p-6 space-y-6 max-w-[1600px] w-full mx-auto">
           {activeItem === 'dashboard' && (
             <TrainerOverviewPage state={state} selectedBatch={selectedBatch} onNavigate={setActiveItem} />
           )}

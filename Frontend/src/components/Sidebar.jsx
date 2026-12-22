@@ -17,6 +17,7 @@ import {
   ShieldAlert,
   GraduationCap,
   LogOut,
+  X,
 } from 'lucide-react';
 
 export const SIDEBAR_SECTIONS = [
@@ -69,18 +70,36 @@ export const SIDEBAR_SECTIONS = [
   },
 ];
 
-export default function Sidebar({ activeItem, onSelect, onLogout }) {
+export default function Sidebar({ activeItem, onSelect, onLogout, isOpen = false, onClose }) {
   return (
-    <aside className="w-64 shrink-0 bg-slate-900 text-slate-300 flex flex-col h-screen sticky top-0 border-r border-slate-800">
-      <div className="px-5 py-5 border-b border-slate-800 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-sm">
-          <GraduationCap className="w-5 h-5" />
+    <>
+      {isOpen && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] lg:hidden"
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 shrink-0 bg-slate-900 text-slate-300 flex flex-col h-screen border-r border-slate-800 transform transition-transform duration-200 lg:sticky lg:top-0 lg:translate-x-0 ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="px-5 py-5 border-b border-slate-800 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-sm">
+              <GraduationCap className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-white font-bold tracking-wider text-sm">CAREERPREP</div>
+              <div className="text-[11px] font-semibold tracking-widest text-indigo-400">ADMIN</div>
+            </div>
+          </div>
+          {onClose && (
+            <button onClick={onClose} className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
-        <div>
-          <div className="text-white font-bold tracking-wider text-sm">CAREERPREP</div>
-          <div className="text-[11px] font-semibold tracking-widest text-indigo-400">ADMIN</div>
-        </div>
-      </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
         {SIDEBAR_SECTIONS.map((section, idx) => (
@@ -97,7 +116,10 @@ export default function Sidebar({ activeItem, onSelect, onLogout }) {
                 return (
                   <li key={item.id}>
                     <button
-                      onClick={() => onSelect(item.id)}
+                      onClick={() => {
+                        onSelect(item.id);
+                        onClose?.();
+                      }}
                       className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                         isActive
                           ? 'bg-indigo-600 text-white shadow-sm'
@@ -125,5 +147,6 @@ export default function Sidebar({ activeItem, onSelect, onLogout }) {
         </button>
       </div>
     </aside>
+    </>
   );
 }
